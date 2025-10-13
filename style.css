@@ -36,24 +36,16 @@ header h1 {
 main {
     display: grid;
     grid-template-columns: 1fr;
-    grid-template-areas:
-        "display"
-        "controls"
-        "selector";
     gap: 20px;
 }
 
 @media (min-width: 768px) {
     main {
         grid-template-columns: 1fr 1fr;
-        grid-template-areas:
-            "display selector"
-            "controls selector";
     }
 }
 
-#persona-display {
-    grid-area: display;
+#video-container {
     background-color: var(--secondary-bg);
     border: 1px solid var(--border-color);
     border-radius: 8px;
@@ -63,28 +55,30 @@ main {
     align-items: center;
     justify-content: center;
     min-height: 300px;
+    height: 100%;
 }
 
-#gif-canvas {
-    max-width: 100%;
-    height: auto;
-    background-color: #000;
-    border-radius: 4px;
-    image-rendering: pixelated;
-    image-rendering: crisp-edges;
+#video-placeholder {
     width: 100%;
     max-width: 400px;
-    aspect-ratio: 1 / 1;
+    aspect-ratio: 9 / 16;
+    background: #000;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: #888;
 }
 
-#persona-name {
-    margin-top: 15px;
-    font-size: 1.5em;
-    color: #fff;
+
+#controls-container {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
 }
 
 #controls {
-    grid-area: controls;
     display: flex;
     flex-direction: column;
     gap: 10px;
@@ -100,9 +94,10 @@ main {
     padding: 10px;
     font-size: 1em;
     resize: vertical;
+    min-height: 80px;
 }
 
-#speak-button {
+#generate-button {
     background-color: var(--primary-color);
     color: white;
     border: none;
@@ -114,21 +109,20 @@ main {
     transition: background-color 0.2s, transform 0.1s;
 }
 
-#speak-button:hover {
+#generate-button:hover {
     background-color: #5a9ee6;
 }
 
-#speak-button:active {
+#generate-button:active {
     transform: scale(0.98);
 }
 
-#speak-button:disabled {
+#generate-button:disabled {
     background-color: #555;
     cursor: not-allowed;
 }
 
 #persona-selector-container {
-    grid-area: selector;
     background-color: var(--secondary-bg);
     border: 1px solid var(--border-color);
     border-radius: 8px;
