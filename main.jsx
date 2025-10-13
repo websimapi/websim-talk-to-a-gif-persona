@@ -44,6 +44,23 @@ const App = () => {
     }
     return { volumes, durationInFrames: numFrames };
   };
+  const fetchWithRetry = async (url, retries = 3, delay = 500) => {
+    for (let i = 0; i < retries; i++) {
+      try {
+        const response = await fetch(url);
+        if (response.ok) {
+          return response;
+        }
+        console.warn(`Fetch attempt ${i + 1} failed with status: ${response.status}`);
+      } catch (error) {
+        console.warn(`Fetch attempt ${i + 1} failed with error:`, error);
+      }
+      if (i < retries - 1) {
+        await new Promise((res) => setTimeout(res, delay * (i + 1)));
+      }
+    }
+    throw new Error(`Failed to fetch ${url} after ${retries} attempts.`);
+  };
   const handleGenerate = useCallback(async () => {
     if (!selectedPersona || !text.trim() || isGenerating) {
       return;
@@ -56,7 +73,7 @@ const App = () => {
         description: text
       };
       const audioUrl = await window.websim.generate_asset("generated.mp3", payload);
-      const response = await fetch(audioUrl);
+      const response = await fetchWithRetry(audioUrl);
       const audioBlob = await response.blob();
       const { volumes, durationInFrames } = await analyzeAudio(audioBlob);
       setVideoProps({
@@ -68,7 +85,7 @@ const App = () => {
       });
     } catch (error) {
       console.error("Failed to generate video:", error);
-      alert("Failed to generate video. Please try again.");
+      alert("Failed to generate video. Please check the console for details and try again.");
     } finally {
       setIsGenerating(false);
     }
@@ -76,11 +93,11 @@ const App = () => {
   return /* @__PURE__ */ jsxDEV(Fragment, { children: [
     /* @__PURE__ */ jsxDEV("header", { children: /* @__PURE__ */ jsxDEV("h1", { children: "Talk to a GIF Persona" }, void 0, false, {
       fileName: "<stdin>",
-      lineNumber: 86,
+      lineNumber: 106,
       columnNumber: 21
     }) }, void 0, false, {
       fileName: "<stdin>",
-      lineNumber: 86,
+      lineNumber: 106,
       columnNumber: 13
     }),
     /* @__PURE__ */ jsxDEV("main", { children: [
@@ -102,23 +119,23 @@ const App = () => {
         false,
         {
           fileName: "<stdin>",
-          lineNumber: 90,
+          lineNumber: 110,
           columnNumber: 25
         }
       ) : /* @__PURE__ */ jsxDEV("div", { id: "video-placeholder", children: isGenerating ? "Generating..." : "Video will appear here" }, void 0, false, {
         fileName: "<stdin>",
-        lineNumber: 103,
+        lineNumber: 123,
         columnNumber: 25
       }) }, void 0, false, {
         fileName: "<stdin>",
-        lineNumber: 88,
+        lineNumber: 108,
         columnNumber: 17
       }),
       /* @__PURE__ */ jsxDEV("div", { id: "controls-container", children: [
         /* @__PURE__ */ jsxDEV("div", { id: "persona-selector-container", children: [
           /* @__PURE__ */ jsxDEV("h3", { children: "Choose a Persona" }, void 0, false, {
             fileName: "<stdin>",
-            lineNumber: 110,
+            lineNumber: 130,
             columnNumber: 25
           }),
           /* @__PURE__ */ jsxDEV("div", { id: "persona-selector", children: personas.map((p) => /* @__PURE__ */ jsxDEV(
@@ -128,7 +145,7 @@ const App = () => {
               onClick: () => setSelectedPersona(p),
               children: /* @__PURE__ */ jsxDEV("img", { src: p.path, alt: p.name }, void 0, false, {
                 fileName: "<stdin>",
-                lineNumber: 118,
+                lineNumber: 138,
                 columnNumber: 37
               })
             },
@@ -136,17 +153,17 @@ const App = () => {
             false,
             {
               fileName: "<stdin>",
-              lineNumber: 113,
+              lineNumber: 133,
               columnNumber: 33
             }
           )) }, void 0, false, {
             fileName: "<stdin>",
-            lineNumber: 111,
+            lineNumber: 131,
             columnNumber: 25
           })
         ] }, void 0, true, {
           fileName: "<stdin>",
-          lineNumber: 109,
+          lineNumber: 129,
           columnNumber: 21
         }),
         /* @__PURE__ */ jsxDEV("div", { id: "controls", children: [
@@ -164,7 +181,7 @@ const App = () => {
             false,
             {
               fileName: "<stdin>",
-              lineNumber: 124,
+              lineNumber: 144,
               columnNumber: 25
             }
           ),
@@ -180,33 +197,33 @@ const App = () => {
             false,
             {
               fileName: "<stdin>",
-              lineNumber: 132,
+              lineNumber: 152,
               columnNumber: 25
             }
           )
         ] }, void 0, true, {
           fileName: "<stdin>",
-          lineNumber: 123,
+          lineNumber: 143,
           columnNumber: 21
         })
       ] }, void 0, true, {
         fileName: "<stdin>",
-        lineNumber: 108,
+        lineNumber: 128,
         columnNumber: 17
       })
     ] }, void 0, true, {
       fileName: "<stdin>",
-      lineNumber: 87,
+      lineNumber: 107,
       columnNumber: 13
     })
   ] }, void 0, true, {
     fileName: "<stdin>",
-    lineNumber: 85,
+    lineNumber: 105,
     columnNumber: 9
   });
 };
 createRoot(document.getElementById("app")).render(/* @__PURE__ */ jsxDEV(App, {}, void 0, false, {
   fileName: "<stdin>",
-  lineNumber: 146,
+  lineNumber: 166,
   columnNumber: 51
 }));
